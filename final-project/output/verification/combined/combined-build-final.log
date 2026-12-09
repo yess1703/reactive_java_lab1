@@ -1,0 +1,219 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] reactive-music                                                     [pom]
+[INFO] shared-api                                                         [jar]
+[INFO] catalog                                                            [jar]
+[INFO] streaming-statistics                                               [jar]
+[INFO] statistics-adapter                                                 [jar]
+[INFO] app                                                                [jar]
+[INFO]
+[INFO] ----------------------< ru.music:reactive-music >-----------------------
+[INFO] Building reactive-music 1.0.0                                      [1/6]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] ------------------------< ru.music:shared-api >-------------------------
+[INFO] Building shared-api 1.0.0                                          [2/6]
+[INFO]   from shared-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\final-project\shared-api\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shared-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\final-project\shared-api\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ shared-api ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ shared-api ---
+[INFO] No tests to run.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ shared-api ---
+[INFO]
+[INFO] --------------------------< ru.music:catalog >--------------------------
+[INFO] Building catalog 1.0.0                                             [3/6]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\final-project\catalog\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\final-project\catalog\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ru.music.catalog.CatalogSessionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.242 s -- in ru.music.catalog.CatalogSessionTest
+[INFO] Running ru.music.catalog.CatalogViewModelTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in ru.music.catalog.CatalogViewModelTest
+[INFO] Running ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Running ru.music.catalog.ListeningBusTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in ru.music.catalog.ListeningBusTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ catalog ---
+[INFO]
+[INFO] -------------------< ru.music:streaming-statistics >--------------------
+[INFO] Building streaming-statistics 1.0-SNAPSHOT                         [4/6]
+[INFO]   from WORKSPACE\tmp\integration\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.0:add-source (add-benchmark-sources) @ streaming-statistics ---
+[INFO] Source directory: WORKSPACE\tmp\integration\src\benchmark\java added.
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ streaming-statistics ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ streaming-statistics ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ streaming-statistics ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ streaming-statistics ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ streaming-statistics ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junit.JUnit3Provider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ru.music.live.LiveStatsTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ru.music.live.LiveStatsTest
+[INFO] Running ru.music.ReactiveStatisticsTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in ru.music.ReactiveStatisticsTest
+[INFO] Running ru.music.StatisticsTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in ru.music.StatisticsTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.1:jar (default-jar) @ streaming-statistics ---
+[INFO]
+[INFO] --------------------< ru.music:statistics-adapter >---------------------
+[INFO] Building statistics-adapter 1.0.0                                  [5/6]
+[INFO]   from statistics-adapter\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ statistics-adapter ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ statistics-adapter ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ statistics-adapter ---
+[INFO] skip non existing resourceDirectory WORKSPACE\tmp\integration\final-project\statistics-adapter\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ statistics-adapter ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ statistics-adapter ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ru.music.integration.StatisticsIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.295 s -- in ru.music.integration.StatisticsIntegrationTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ statistics-adapter ---
+[INFO] Building jar: WORKSPACE\tmp\integration\final-project\statistics-adapter\target\statistics-adapter-1.0.0.jar
+[INFO]
+[INFO] ----------------------------< ru.music:app >----------------------------
+[INFO] Building app 1.0.0                                                 [6/6]
+[INFO]   from app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ app ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ app ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- build-helper:3.6.0:add-test-source (statistics-smoke) @ app ---
+[INFO] Test Source directory: WORKSPACE\tmp\integration\final-project\app\src\statistics-test\java added.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ app ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ app ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ app ---
+[INFO] Building jar: WORKSPACE\tmp\integration\final-project\app\target\app-1.0.0.jar
+[INFO]
+[INFO] --- dependency:3.8.1:copy-dependencies (runtime-libs) @ app ---
+[INFO] ru.music:catalog:jar:1.0.0 already exists in destination.
+[INFO] ru.music:shared-api:jar:1.0.0 already exists in destination.
+[INFO] io.reactivex.rxjava3:rxjava:jar:3.1.10 already exists in destination.
+[INFO] org.reactivestreams:reactive-streams:jar:1.0.4 already exists in destination.
+[INFO] org.openjfx:javafx-controls:jar:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-controls:jar:win:21.0.13 already exists in destination.
+[INFO] ru.music:streaming-statistics:jar:1.0-SNAPSHOT already exists in destination.
+[INFO] org.openjfx:javafx-swing:jar:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-swing:jar:win:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-graphics:jar:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-graphics:jar:win:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-base:jar:21.0.13 already exists in destination.
+[INFO] org.openjfx:javafx-base:jar:win:21.0.13 already exists in destination.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary:
+[INFO]
+[INFO] reactive-music 1.0.0 ............................... SUCCESS [  0.003 s]
+[INFO] shared-api 1.0.0 ................................... SUCCESS [  2.005 s]
+[INFO] catalog 1.0.0 ...................................... SUCCESS [  1.494 s]
+[INFO] streaming-statistics 1.0-SNAPSHOT .................. SUCCESS [  1.539 s]
+[INFO] statistics-adapter 1.0.0 ........................... SUCCESS [  2.692 s]
+[INFO] app 1.0.0 .......................................... SUCCESS [  2.781 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.661 s
+[INFO] Finished at: 2026-12-09T22:38:43+03:00
+[INFO] ------------------------------------------------------------------------
