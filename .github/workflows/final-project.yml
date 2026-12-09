@@ -1,9 +1,9 @@
 name: Final project catalog
 on:
   push:
-    paths: ['final-project/**', '.github/workflows/final-project.yml']
+    paths: ['final-project/**', 'src/**', 'pom.xml', '.github/workflows/final-project.yml']
   pull_request:
-    paths: ['final-project/**', '.github/workflows/final-project.yml']
+    paths: ['final-project/**', 'src/**', 'pom.xml', '.github/workflows/final-project.yml']
 permissions:
   contents: read
 jobs:
@@ -12,6 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        mode: [catalog, combined]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -27,12 +28,25 @@ jobs:
           cache-dependency-path: 'final-project/**/pom.xml'
       - name: Build and unit tests (Linux)
         if: runner.os == 'Linux'
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
       - name: Build and unit tests (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
       - name: JavaFX desktop smoke (Windows)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.mode == 'catalog'
         shell: pwsh
         run: ./run.ps1 -Action ui-test -SkipBuild
+      - name: Real catalog and statistics smoke (Windows)
+        if: runner.os == 'Windows' && matrix.mode == 'combined'
+        shell: pwsh
+        run: ./run.ps1 -Action combined-ui-test -SkipBuild
+      - name: Original statistics checks (Windows)
+        if: runner.os == 'Windows' && matrix.mode == 'combined'
+        shell: pwsh
+        run: |
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.StatisticsTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.ReactiveStatisticsTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.live.LiveStatsTest

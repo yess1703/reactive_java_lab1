@@ -1,0 +1,9 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+  <parent><groupId>ru.music</groupId><artifactId>reactive-music</artifactId><version>1.0.0</version></parent>
+  <artifactId>statistics-adapter</artifactId>
+  <dependencies>
+    <dependency><groupId>ru.music</groupId><artifactId>shared-api</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>ru.music</groupId><artifactId>streaming-statistics</artifactId><version>1.0-SNAPSHOT</version><exclusions><exclusion><groupId>org.openjdk.jmh</groupId><artifactId>jmh-core</artifactId></exclusion></exclusions></dependency>
+    <dependency><groupId>org.openjfx</groupId><artifactId>javafx-swing</artifactId><version>${javafx.version}</version></dependency>
+  </dependencies>
+</project>

@@ -140,3 +140,8 @@ Observable сам не поддерживает backpressure. Здесь раз�
 Рабочая часть каталога с JavaFX, генератором, поиском и фильтрами находится в [final-project](final-project/README.md). Запуск: cd final-project, затем ./run.ps1 на Windows с JDK 21.
 
 [Отчёт](final-project/output/pdf/stage-1-report.pdf), [проверки](final-project/docs/verification.md), [интеграция статистики](final-project/docs/module-integration.md). Предыдущие лабораторные в корне сохранены. Реальная Swing-статистика из ветки feature/module-2-live-stats требует отдельного адаптера и не объявляется автоматически интегрированной.
+
+
+## Совместная сборка каталога и статистики
+
+Из final-project: `run.ps1 -Statistics`. Полная проверка: `run.ps1 -Action combined-ui-test`. [Протокол и команды](final-project/docs/combined-check.md). Каталог можно запускать отдельно, а исходная статистика продолжает запускаться через live-stats.ps1.
