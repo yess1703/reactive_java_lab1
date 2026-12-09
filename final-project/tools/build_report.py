@@ -157,6 +157,11 @@ def team_diagram(which):
 
 
 def main(team=False):
+    if team:
+        import sys
+        sys.dont_write_bytecode = True
+        from build_team_report import main as build_team_report
+        return build_team_report()
     fonts()
     output = ROOT / 'output/pdf/team-project-report.pdf' if team else OUT
     source = ROOT / 'docs' / ('team-project-report.md' if team else 'stage-1-report.md')

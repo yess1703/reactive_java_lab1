@@ -148,4 +148,4 @@ Observable сам не поддерживает backpressure. Здесь раз�
 
 Из final-project: `run.ps1 -Statistics`. Полная проверка: `run.ps1 -Action combined-ui-test`. [Протокол и команды](final-project/docs/combined-check.md). Каталог можно запускать отдельно, а исходная статистика продолжает запускаться через live-stats.ps1.
 
-[Общий отчёт первого этапа в PDF](final-project/output/pdf/team-project-report.pdf) описывает обе части, распределение работы, функциональные и нефункциональные требования, источники данных, архитектуру и сценарии защиты. [Исходный текст](final-project/docs/team-project-report.md). Генерация: `python final-project/tools/build_report.py --team`.
+[Итоговый отчёт по проекту в PDF](final-project/output/pdf/team-project-report.pdf) описывает обе части, распределение работы, функциональные и нефункциональные требования, источники данных, архитектуру и проверку приложения. [Исходный текст](final-project/docs/team-project-report.md). Генерация: `python final-project/tools/build_report.py --team`.

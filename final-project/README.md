@@ -59,7 +59,7 @@ java -Dprism.order=sw -cp "app/target/app-1.0.0.jar;app/target/lib/*" ru.music.a
 - shared-api — общие модели и контракт, без зависимости от catalog.
 - catalog — генератор, реактивные сервисы, фильтрация, View и тесты.
 - app — запуск, подключение модулей, FxScheduler и общий CSS.
-- [Общий отчёт первого этапа](docs/team-project-report.md), [PDF для согласования и защиты](output/pdf/team-project-report.pdf).
+- [Итоговый отчёт по проекту](docs/team-project-report.md), [PDF для защиты](output/pdf/team-project-report.pdf).
 - [Подробная техническая записка каталога](docs/stage-1-report.md), [PDF](output/pdf/stage-1-report.pdf).
 - [Инструкция для Лики](docs/module-integration.md).
 - [Подготовка к защите](docs/DEFENSE.md).
