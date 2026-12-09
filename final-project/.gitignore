@@ -1,0 +1,10 @@
+.reference/
+tmp/
+**/target/
+.idea/
+*.iml
+.env
+*.log
+.tools/
+output/*.zip
+!output/verification/*.log

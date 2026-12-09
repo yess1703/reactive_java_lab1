@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="ru.music.catalog.GeneratedTrackSourceTest" time="0.064" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="fullCapacityCompletesWithUniqueValidIds" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.024" />
+  <testcase name="pacedSourceWaitsForDemandAndCompletesAfterLastElement" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.002" />
+  <testcase name="obeysDemandAndCancellation" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.001" />
+  <testcase name="pacesWithoutBlockingAndStopsTimerOnCancel" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.001" />
+  <testcase name="repeatsAreDeterministicAndIndependent" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.025" />
+  <testcase name="validatesConfigurationAndModels" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.002" />
+  <testcase name="handlesEmptyAndSourceFailure" classname="ru.music.catalog.GeneratedTrackSourceTest" time="0.001" />
+</testsuite>

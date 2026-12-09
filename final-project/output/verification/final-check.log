@@ -1,0 +1,134 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] reactive-music                                                     [pom]
+[INFO] shared-api                                                         [jar]
+[INFO] catalog                                                            [jar]
+[INFO] app                                                                [jar]
+[INFO]
+[INFO] ----------------------< ru.music:reactive-music >-----------------------
+[INFO] Building reactive-music 1.0.0                                      [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] ------------------------< ru.music:shared-api >-------------------------
+[INFO] Building shared-api 1.0.0                                          [2/4]
+[INFO]   from shared-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\shared-api\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shared-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\shared-api\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ shared-api ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ shared-api ---
+[INFO] No tests to run.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ shared-api ---
+[INFO]
+[INFO] --------------------------< ru.music:catalog >--------------------------
+[INFO] Building catalog 1.0.0                                             [3/4]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\catalog\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\catalog\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ru.music.catalog.CatalogSessionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.458 s -- in ru.music.catalog.CatalogSessionTest
+[INFO] Running ru.music.catalog.CatalogViewModelTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in ru.music.catalog.CatalogViewModelTest
+[INFO] Running ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Running ru.music.catalog.ListeningBusTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in ru.music.catalog.ListeningBusTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ catalog ---
+[INFO]
+[INFO] ----------------------------< ru.music:app >----------------------------
+[INFO] Building app 1.0.0                                                 [4/4]
+[INFO]   from app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ app ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ app ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ app ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ app ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ app ---
+[INFO]
+[INFO] --- dependency:3.8.1:copy-dependencies (runtime-libs) @ app ---
+[INFO] ru.music:catalog:jar:1.0.0 already exists in destination.
+[INFO] ru.music:shared-api:jar:1.0.0 already exists in destination.
+[INFO] io.reactivex.rxjava3:rxjava:jar:3.1.10 already exists in destination.
+[INFO] org.reactivestreams:reactive-streams:jar:1.0.4 already exists in destination.
+[INFO] org.openjfx:javafx-controls:jar:21.0.5 already exists in destination.
+[INFO] org.openjfx:javafx-controls:jar:win:21.0.5 already exists in destination.
+[INFO] org.openjfx:javafx-graphics:jar:21.0.5 already exists in destination.
+[INFO] org.openjfx:javafx-graphics:jar:win:21.0.5 already exists in destination.
+[INFO] org.openjfx:javafx-base:jar:21.0.5 already exists in destination.
+[INFO] org.openjfx:javafx-base:jar:win:21.0.5 already exists in destination.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for reactive-music 1.0.0:
+[INFO]
+[INFO] reactive-music ..................................... SUCCESS [  0.003 s]
+[INFO] shared-api ......................................... SUCCESS [  2.496 s]
+[INFO] catalog ............................................ SUCCESS [  2.195 s]
+[INFO] app ................................................ SUCCESS [  4.839 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.722 s
+[INFO] Finished at: 2026-12-09T19:59:50+03:00
+[INFO] ------------------------------------------------------------------------
+���. 09, 2026 7:59:50 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5f44ab69'
+UI_SMOKE_OK: load, search, country, selection, listening, error, empty, resize, ServiceLoader, event delivery, close

@@ -1,0 +1,3 @@
+���. 09, 2026 9:03:42 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @aa9045b'
+UI_SMOKE_OK: load, search, country, genre, selection, listening, error, empty, resize, FX scheduler cancellation, ServiceLoader, event delivery, close

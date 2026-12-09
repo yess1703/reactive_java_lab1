@@ -133,3 +133,10 @@ Observable сам не поддерживает backpressure. Здесь раз�
 - `results/lab3-flowable-summary.txt` — проверка большого потока при ограниченной памяти.
 
 Справочник: [официальное описание RxJava 3, Scheduler и backpressure](https://github.com/ReactiveX/RxJava/blob/3.x/README.md).
+
+
+## Финальный проект: каталог
+
+Рабочая часть каталога с JavaFX, генератором, поиском и фильтрами находится в [final-project](final-project/README.md). Запуск: cd final-project, затем ./run.ps1 на Windows с JDK 21.
+
+[Отчёт](final-project/output/pdf/stage-1-report.pdf), [проверки](final-project/docs/verification.md), [интеграция статистики](final-project/docs/module-integration.md). Предыдущие лабораторные в корне сохранены. Реальная Swing-статистика из ветки feature/module-2-live-stats требует отдельного адаптера и не объявляется автоматически интегрированной.
