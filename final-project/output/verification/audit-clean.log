@@ -1,0 +1,139 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] reactive-music                                                     [pom]
+[INFO] shared-api                                                         [jar]
+[INFO] catalog                                                            [jar]
+[INFO] app                                                                [jar]
+[INFO]
+[INFO] ----------------------< ru.music:reactive-music >-----------------------
+[INFO] Building reactive-music 1.0.0                                      [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] --- clean:3.2.0:clean (default-clean) @ reactive-music ---
+[INFO]
+[INFO] ------------------------< ru.music:shared-api >-------------------------
+[INFO] Building shared-api 1.0.0                                          [2/4]
+[INFO]   from shared-api\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.2.0:clean (default-clean) @ shared-api ---
+[INFO] Deleting WORKSPACE\shared-api\target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\shared-api\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shared-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ shared-api ---
+[INFO] skip non existing resourceDirectory WORKSPACE\shared-api\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ shared-api ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ shared-api ---
+[INFO] No tests to run.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ shared-api ---
+[INFO] Building jar: WORKSPACE\shared-api\target\shared-api-1.0.0.jar
+[INFO]
+[INFO] --------------------------< ru.music:catalog >--------------------------
+[INFO] Building catalog 1.0.0                                             [3/4]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.2.0:clean (default-clean) @ catalog ---
+[INFO] Deleting WORKSPACE\catalog\target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\catalog\src\main\resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ catalog ---
+[INFO] skip non existing resourceDirectory WORKSPACE\catalog\src\test\resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ru.music.catalog.CatalogSessionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in ru.music.catalog.CatalogSessionTest
+[INFO] Running ru.music.catalog.CatalogViewModelTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in ru.music.catalog.CatalogViewModelTest
+[INFO] Running ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in ru.music.catalog.GeneratedTrackSourceTest
+[INFO] Running ru.music.catalog.ListeningBusTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in ru.music.catalog.ListeningBusTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ catalog ---
+[INFO] Building jar: WORKSPACE\catalog\target\catalog-1.0.0.jar
+[INFO]
+[INFO] ----------------------------< ru.music:app >----------------------------
+[INFO] Building app 1.0.0                                                 [4/4]
+[INFO]   from app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.2.0:clean (default-clean) @ app ---
+[INFO] Deleting WORKSPACE\app\target
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ app ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ app ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ app ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ app ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ app ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ app ---
+[INFO] Building jar: WORKSPACE\app\target\app-1.0.0.jar
+[INFO]
+[INFO] --- dependency:3.8.1:copy-dependencies (runtime-libs) @ app ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for reactive-music 1.0.0:
+[INFO]
+[INFO] reactive-music ..................................... SUCCESS [  0.230 s]
+[INFO] shared-api ......................................... SUCCESS [  2.851 s]
+[INFO] catalog ............................................ SUCCESS [  3.392 s]
+[INFO] app ................................................ SUCCESS [  3.077 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.694 s
+[INFO] Finished at: 2026-12-09T21:03:41+03:00
+[INFO] ------------------------------------------------------------------------
