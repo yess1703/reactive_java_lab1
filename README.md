@@ -144,4 +144,6 @@ Observable сам не поддерживает backpressure. Здесь раз�
 
 ## Совместная сборка каталога и статистики
 
+Из корня репозитория: `./run-combined.ps1`. Поддерживаются Windows PowerShell 5.1 и PowerShell 7; скрипты с русскими сообщениями сохраняются в UTF-8 с BOM.
+
 Из final-project: `run.ps1 -Statistics`. Полная проверка: `run.ps1 -Action combined-ui-test`. [Протокол и команды](final-project/docs/combined-check.md). Каталог можно запускать отдельно, а исходная статистика продолжает запускаться через live-stats.ps1.

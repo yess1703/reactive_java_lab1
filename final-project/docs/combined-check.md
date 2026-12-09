@@ -1,5 +1,7 @@
 # Совместная проверка каталога и статистики
 
+Запуск из корня репозитория: `./run-combined.ps1`. Для Windows PowerShell 5.1 скрипты с кириллицей сохранены в UTF-8 с BOM. Регрессия: `powershell.exe -NoProfile -File final-project/tools/check-powershell51.ps1`. Дополнительно через PowerShell 5.1 выполнены полная сборка и combined-ui-test; оба завершились успешно.
+
 Проверяемая основа: main 3195301 (каталог уже принят через PR №3) и PR №2 «модуль 2: сбор статистики», c428d4b. Ветка проверки: integration/catalog-statistics. Основная ветка и ветка Лики не изменяются этой проверкой.
 
 ## Конфликты Git

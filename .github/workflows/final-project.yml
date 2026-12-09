@@ -26,6 +26,10 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: 'final-project/**/pom.xml'
+      - name: Windows PowerShell 5.1 script parsing
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tools/check-powershell51.ps1
       - name: Build and unit tests (Linux)
         if: runner.os == 'Linux'
         run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
@@ -35,11 +39,11 @@ jobs:
         run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
       - name: JavaFX desktop smoke (Windows)
         if: runner.os == 'Windows' && matrix.mode == 'catalog'
-        shell: pwsh
+        shell: powershell
         run: ./run.ps1 -Action ui-test -SkipBuild
       - name: Real catalog and statistics smoke (Windows)
         if: runner.os == 'Windows' && matrix.mode == 'combined'
-        shell: pwsh
+        shell: powershell
         run: ./run.ps1 -Action combined-ui-test -SkipBuild
       - name: Original statistics checks (Windows)
         if: runner.os == 'Windows' && matrix.mode == 'combined'

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('run', 'test', 'ui-test', 'combined-ui-test', 'package')][string]$Action = 'run',
     [string]$JdkPath = $env:JAVA_HOME,
     [switch]$SkipBuild,
