@@ -54,3 +54,10 @@ jobs:
           java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.ReactiveStatisticsTest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.live.LiveStatsTest
+      - name: Save combined window captures
+        if: always() && runner.os == 'Windows' && matrix.mode == 'combined'
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-window-captures
+          path: final-project/app/target/visual-checks/*.png
+          if-no-files-found: warn

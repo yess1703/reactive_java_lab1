@@ -33,7 +33,7 @@ public final class StatisticsProvider implements ru.music.api.FeatureModuleProvi
 }
 ```
 
-StatisticsModule реализует FeatureModule: id(), title(), view(), start(), close(). Например id="statistics", title="Статистика". Сам StatisticsModule реализует Лика; фиктивной реализации в первом модуле нет.
+StatisticsModule реализует FeatureModule: id(), title(), view(), start(), close(). Например id="statistics", title="Статистика". Для реакции на открытие вкладки есть необязательный onShown(); app вызывает его в FX-потоке. Адаптер статистики после завершения переключения вкладки ставит полную перерисовку LiveStatsPanel в очередь EDT. Это нужно для Swing-контента, созданного в скрытой вкладке: одних обновлений компонентов недостаточно для корректного изображения SwingNode.
 
 Добавь src/main/resources/META-INF/services/ru.music.api.FeatureModuleProvider с полным именем провайдера, например ru.music.statistics.StatisticsProvider.
 

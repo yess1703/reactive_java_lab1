@@ -33,8 +33,15 @@ public final class StatisticsModule implements FeatureModule {
                     }));
             panel = new LiveStatsPanel(service, true);
             panel.startExternalSession();
-            Platform.runLater(() -> { if (!closed.get()) node.setContent(panel); });
+            if (!closed.get()) node.setContent(panel);
         });
+    }
+    @Override public void onShown() {
+        // Content is created while its tab is hidden. Repaint the full Swing hierarchy
+        // when it becomes visible; native SwingNode updates alone can leave it blank.
+        Platform.runLater(() -> SwingUtilities.invokeLater(() -> {
+            if (!closed.get() && panel != null) { panel.revalidate(); panel.repaint(); }
+        }));
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;

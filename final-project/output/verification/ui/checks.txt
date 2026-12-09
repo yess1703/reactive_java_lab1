@@ -1,0 +1,20 @@
+2026-12-09 — Windows, PowerShell 5.1
+
+Combined Maven clean verify: PASS, 25 JUnit tests, 0 failures / errors / skipped.
+Catalog-only Maven verify: PASS, 18 JUnit tests.
+Standalone JavaFX UiSmoke: PASS (Windows PowerShell 5.1).
+All tracked PowerShell scripts: PS51_ALL_SCRIPTS_OK.
+Original StatisticsTest, ReactiveStatisticsTest, LiveStatsTest: PASS.
+CombinedUiSmoke: PASS on Temurin 21.0.13+2 and OpenJDK 26.0.2.1.
+
+The combined UI scenario checks real screen pixels before the first event,
+compares the painted counter with the expected Swing glyph (0 then 2),
+checks genre/country/top, filter isolation, a new catalog session,
+a third event, a visible reset to 0, and normal application shutdown.
+Reload waits for the new loading state before accepting 400 rows.
+The screenshots contain generated fixture data; no real listening history.
+
+catalog.png: JavaFX catalog and pinned listening action.
+statistics-empty.png: visible Swing panel, initial counters and empty-state hints.
+statistics-listenings.png: two events, 354 seconds, Japan / Hip-hop.
+statistics-reset.png: cleared counter and waiting state.

@@ -31,11 +31,13 @@ public final class MusicApplication extends Application {
         TabPane tabs = new TabPane(); tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         for (FeatureModule module : modules) {
             if (!ids.add(module.id())) throw new IllegalStateException("Повтор id модуля: " + module.id());
-            tabs.getTabs().add(new Tab(module.title(), module.view()));
+            Tab tab = new Tab(module.title(), module.view());
+            tab.setOnSelectionChanged(event -> { if (tab.isSelected()) module.onShown(); });
+            tabs.getTabs().add(tab);
         }
         Scene scene = new Scene(tabs, 1150, 860);
         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/styles/theme.css")).toExternalForm());
-        stage.setTitle("Pulse — реактивный музыкальный каталог"); stage.setMinWidth(1050); stage.setMinHeight(800);
+        stage.setTitle("Фонотека — каталог и статистика"); stage.setMinWidth(1050); stage.setMinHeight(800);
         stage.setScene(scene); stage.show(); modules.forEach(FeatureModule::start);
     }
     @Override public void stop() {

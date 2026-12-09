@@ -38,11 +38,11 @@ public final class LiveStatsPanel extends JPanel {
     private final JLabel errorLabel = new JLabel(" ");
     private final JLabel subtitleLabel = new JLabel("Поток прослушиваний в реальном времени");
 
-    private final UiTheme.MetricCard eventsCard = new UiTheme.MetricCard("События");
+    private final UiTheme.MetricCard eventsCard = new UiTheme.MetricCard("Прослушивания");
     private final UiTheme.MetricCard durationCard = new UiTheme.MetricCard("Σ длительность, с");
     private final UiTheme.MetricCard averageCard = new UiTheme.MetricCard("Средняя, с");
     private final UiTheme.MetricCard playsCard = new UiTheme.MetricCard("Σ в каталоге");
-    private final UiTheme.MetricCard dropsCard = new UiTheme.MetricCard("Дропы");
+    private final UiTheme.MetricCard dropsCard = new UiTheme.MetricCard("Потерянные события");
 
     private final JTextArea genreArea = UiTheme.listArea();
     private final JTextArea countryArea = UiTheme.listArea();
@@ -64,7 +64,7 @@ public final class LiveStatsPanel extends JPanel {
         this.externalEvents = externalEvents;
         if (externalEvents) subtitleLabel.setText("Учебные прослушивания из каталога · без воспроизведения аудио");
         UiTheme.paintBackground(this);
-        setBorder(new EmptyBorder(18, 20, 18, 20));
+        setBorder(new EmptyBorder(24, 28, 20, 28));
 
         add(buildHeader(), BorderLayout.NORTH);
         add(buildBody(), BorderLayout.CENTER);
@@ -82,7 +82,7 @@ public final class LiveStatsPanel extends JPanel {
         JPanel titles = new JPanel();
         titles.setOpaque(false);
         titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("Живая статистика");
+        JLabel title = new JLabel("История прослушиваний");
         title.setFont(UiTheme.TITLE);
         title.setForeground(UiTheme.INK);
         subtitleLabel.setFont(UiTheme.BODY);
@@ -93,6 +93,7 @@ public final class LiveStatsPanel extends JPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);
+        right.add(UiTheme.caption("ЖУРНАЛ СЕССИИ / 02"));
         right.add(statusChip);
         header.add(titles, BorderLayout.WEST);
         header.add(right, BorderLayout.EAST);
@@ -137,6 +138,14 @@ public final class LiveStatsPanel extends JPanel {
         errorLabel.setForeground(UiTheme.DANGER);
         c.gridy = 2; c.fill = GridBagConstraints.HORIZONTAL;
         controls.add(errorLabel, c);
+        if (externalEvents) {
+            controls.removeAll();
+            controls.setLayout(new BorderLayout(16, 0));
+            controls.setOpaque(false);
+            controls.setBorder(new EmptyBorder(4, 0, 4, 0));
+            controls.add(buttons, BorderLayout.WEST);
+            controls.add(errorLabel, BorderLayout.CENTER);
+        }
 
         JPanel stack = new JPanel();
         stack.setOpaque(false);
@@ -231,7 +240,7 @@ public final class LiveStatsPanel extends JPanel {
                         errorLabel.setText(" ");
                     } else {
                         errorLabel.setText("Ошибка: " + message);
-                        setStatusChip("ERROR", UiTheme.DANGER_SOFT, UiTheme.DANGER);
+                        setStatusChip("ОШИБКА", UiTheme.DANGER_SOFT, UiTheme.DANGER);
                         applyIdleControls();
                         startButton.setEnabled(true);
                         resetButton.setEnabled(true);
@@ -273,16 +282,24 @@ public final class LiveStatsPanel extends JPanel {
                             ev.timestampMillis(), t.title(), t.artist().name(), t.genre().displayName());
                 })
                 .collect(Collectors.joining("\n")));
+        if (s.eventCount() == 0) {
+            genreArea.setText("Пока нет прослушиваний");
+            countryArea.setText("Пока нет прослушиваний");
+            topArea.setText("Рейтинг появится после\nпервого прослушивания");
+            recentArea.setText(externalEvents
+                    ? "Выберите запись в каталоге и нажмите «Учебное прослушивание»."
+                    : "Нажмите «Старт», чтобы запустить поток прослушиваний.");
+        }
     }
 
     private void updateStatus(String status) {
         String normalized = status == null ? "idle" : status.toLowerCase();
         switch (normalized) {
-            case "running" -> setStatusChip("RUNNING", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
-            case "paused" -> setStatusChip("PAUSED", new Color(0xFFF4D6), UiTheme.WARN);
-            case "error" -> setStatusChip("ERROR", UiTheme.DANGER_SOFT, UiTheme.DANGER);
-            case "completed" -> setStatusChip("DONE", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
-            default -> setStatusChip("IDLE", UiTheme.SURFACE_MUTED, UiTheme.INK_SOFT);
+            case "running" -> setStatusChip("УЧЁТ ВКЛЮЧЁН", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
+            case "paused" -> setStatusChip("ПАУЗА", new Color(0xFFF4D6), UiTheme.WARN);
+            case "error" -> setStatusChip("ОШИБКА", UiTheme.DANGER_SOFT, UiTheme.DANGER);
+            case "completed" -> setStatusChip("ЗАВЕРШЕНО", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
+            default -> setStatusChip("ОЖИДАНИЕ", UiTheme.SURFACE_MUTED, UiTheme.INK_SOFT);
         }
     }
 

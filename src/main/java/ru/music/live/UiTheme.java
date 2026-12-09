@@ -22,24 +22,24 @@ import javax.swing.border.EmptyBorder;
 
 /** Общая светлая тема интерфейса стримингового сервиса. */
 final class UiTheme {
-    static final Color BG = new Color(0xF3F6F8);
-    static final Color SURFACE = new Color(0xFFFFFF);
-    static final Color SURFACE_MUTED = new Color(0xE8EEF2);
-    static final Color INK = new Color(0x1B2A33);
-    static final Color INK_SOFT = new Color(0x5B6B75);
-    static final Color ACCENT = new Color(0x0F7A6C);
-    static final Color ACCENT_HOVER = new Color(0x0C6459);
-    static final Color ACCENT_SOFT = new Color(0xD7F0EC);
+    static final Color BG = new Color(0xF4F0E7);
+    static final Color SURFACE = new Color(0xFFFCF5);
+    static final Color SURFACE_MUTED = new Color(0xE8E1D5);
+    static final Color INK = new Color(0x302D28);
+    static final Color INK_SOFT = new Color(0x756F64);
+    static final Color ACCENT = new Color(0x925139);
+    static final Color ACCENT_HOVER = new Color(0x78412E);
+    static final Color ACCENT_SOFT = new Color(0xE8D9C6);
     static final Color DANGER = new Color(0xB42318);
     static final Color DANGER_SOFT = new Color(0xFCEBEA);
     static final Color WARN = new Color(0x9A6700);
-    static final Color LINE = new Color(0xD5DEE5);
+    static final Color LINE = new Color(0xCEC5B6);
 
-    static final Font TITLE = new Font("Segoe UI Semibold", Font.PLAIN, 22);
+    static final Font TITLE = new Font("Georgia", Font.PLAIN, 36);
     static final Font HEADING = new Font("Segoe UI Semibold", Font.PLAIN, 14);
     static final Font BODY = new Font("Segoe UI", Font.PLAIN, 13);
     static final Font MONO = new Font("Consolas", Font.PLAIN, 13);
-    static final Font METRIC = new Font("Segoe UI Semibold", Font.PLAIN, 22);
+    static final Font METRIC = new Font("Georgia", Font.PLAIN, 30);
     static final Font CAPTION = new Font("Segoe UI", Font.PLAIN, 11);
 
     private UiTheme() { }
@@ -56,11 +56,11 @@ final class UiTheme {
         card.setOpaque(true);
         card.setBackground(SURFACE);
         card.setBorder(BorderFactory.createCompoundBorder(
-                new RoundBorder(LINE, 14),
+                new RoundBorder(LINE, 2),
                 new EmptyBorder(14, 14, 14, 14)));
         if (title != null && !title.isBlank()) {
             card.setBorder(BorderFactory.createCompoundBorder(
-                    new RoundBorder(LINE, 14),
+                    new RoundBorder(LINE, 2),
                     BorderFactory.createCompoundBorder(
                             BorderFactory.createTitledBorder(
                                     BorderFactory.createEmptyBorder(), title,
@@ -107,10 +107,10 @@ final class UiTheme {
                         : getModel().isRollover() ? hover
                         : bg;
                 g2.setColor(fill);
-                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 12, 12));
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 2, 2));
                 if (bg == SURFACE) {
                     g2.setColor(LINE);
-                    g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 12, 12));
+                    g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 2, 2));
                 }
                 g2.dispose();
                 super.paintComponent(g);
@@ -133,7 +133,7 @@ final class UiTheme {
         field.setBackground(SURFACE);
         field.setForeground(INK);
         field.setBorder(BorderFactory.createCompoundBorder(
-                new RoundBorder(LINE, 10),
+                new RoundBorder(LINE, 2),
                 new EmptyBorder(6, 10, 6, 10)));
     }
 
@@ -201,7 +201,7 @@ final class UiTheme {
             setOpaque(true);
             setBackground(SURFACE);
             setBorder(BorderFactory.createCompoundBorder(
-                    new RoundBorder(LINE, 14),
+                    new RoundBorder(LINE, 2),
                     new EmptyBorder(14, 16, 14, 16)));
             titleLabel = caption(title.toUpperCase());
             valueLabel.setFont(METRIC);
