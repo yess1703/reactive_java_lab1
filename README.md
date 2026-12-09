@@ -139,7 +139,7 @@ Observable сам не поддерживает backpressure. Здесь раз�
 
 Рабочая часть каталога с JavaFX, генератором, поиском и фильтрами находится в [final-project](final-project/README.md). Запуск: cd final-project, затем ./run.ps1 на Windows с JDK 21.
 
-[Отчёт](final-project/output/pdf/stage-1-report.pdf), [проверки](final-project/docs/verification.md), [интеграция статистики](final-project/docs/module-integration.md). Предыдущие лабораторные в корне сохранены. Реальная Swing-статистика из ветки feature/module-2-live-stats требует отдельного адаптера и не объявляется автоматически интегрированной.
+[Техническая записка каталога](final-project/output/pdf/stage-1-report.pdf), [проверки](final-project/docs/verification.md), [интеграция статистики](final-project/docs/module-integration.md). Предыдущие лабораторные в корне сохранены. Для соединения каталога и Swing-статистики используется statistics-adapter в общей сборке.
 
 
 ## Совместная сборка каталога и статистики
@@ -147,3 +147,5 @@ Observable сам не поддерживает backpressure. Здесь раз�
 Из корня репозитория: `./run-combined.ps1`. Поддерживаются Windows PowerShell 5.1 и PowerShell 7; скрипты с русскими сообщениями сохраняются в UTF-8 с BOM.
 
 Из final-project: `run.ps1 -Statistics`. Полная проверка: `run.ps1 -Action combined-ui-test`. [Протокол и команды](final-project/docs/combined-check.md). Каталог можно запускать отдельно, а исходная статистика продолжает запускаться через live-stats.ps1.
+
+[Общий отчёт первого этапа в PDF](final-project/output/pdf/team-project-report.pdf) описывает обе части, распределение работы, функциональные и нефункциональные требования, источники данных, архитектуру и сценарии защиты. [Исходный текст](final-project/docs/team-project-report.md). Генерация: `python final-project/tools/build_report.py --team`.

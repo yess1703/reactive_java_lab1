@@ -108,9 +108,59 @@ def inline(text):
     return re.sub(r'`([^`]+)`', r'<font color="#155475">\1</font>', text)
 
 
-def main():
+def team_diagram(which):
+    d = Drawing(475, 330)
+    ink = colors.HexColor('#174e68')
+
+    def box(x, y, w, text):
+        d.add(Rect(x, y, w, 46, rx=3, ry=3,
+                   fillColor=colors.HexColor('#eef5f8'), strokeColor=ink, strokeWidth=.7))
+        lines = text.split('|')
+        for i, line in enumerate(lines):
+            d.add(String(x+w/2, y+28-i*12, line, fontName='Body', fontSize=8,
+                         textAnchor='middle', fillColor=ink))
+
+    def arrow(x1, y1, x2, y2):
+        import math
+        d.add(Line(x1, y1, x2, y2, strokeColor=ink, strokeWidth=.8))
+        angle = math.atan2(y2-y1, x2-x1)
+        points = [x2, y2]
+        for offset in (-.45, .45):
+            points += [x2-6*math.cos(angle+offset), y2-6*math.sin(angle+offset)]
+        d.add(Polygon(points, fillColor=ink, strokeColor=ink))
+
+    if which == 0:
+        box(147, 278, 181, 'app|Окно и жизненный цикл')
+        box(0, 192, 210, 'catalog|Каталог Дарьи')
+        box(265, 192, 210, 'statistics-adapter|Провайдер и SwingNode')
+        box(147, 104, 181, 'shared-api|Модели и контракты')
+        box(0, 8, 210, 'GeneratedTrackSource|Источник метаданных')
+        box(265, 8, 210, 'streaming-statistics Лики|Сервис, расчёты, Swing-панель')
+        arrow(180, 278, 105, 238)
+        arrow(295, 278, 370, 238)
+        arrow(135, 192, 192, 150)
+        arrow(340, 192, 282, 150)
+        arrow(70, 192, 70, 54)
+        arrow(405, 192, 405, 54)
+    else:
+        left = ['Flowable.generate|Треки по спросу', 'subscribeOn и timer|Неблокирующий темп',
+                'buffer(25) и combineLatest|Снимки и фильтры', 'FxScheduler|Каталог JavaFX']
+        right = ['Учебное прослушивание|ListeningEvent', 'Адаптер|Преобразование модели',
+                 'observeOn и накопление|sample: снимки статистики', 'SwingScheduler|Дашборд Swing']
+        for labels, x in [(left, 0), (right, 265)]:
+            for i, label in enumerate(labels):
+                y = 278-i*90
+                box(x, y, 210, label)
+                if i < 3:
+                    arrow(x+105, y, x+105, y-44)
+    return d
+
+
+def main(team=False):
     fonts()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    output = ROOT / 'output/pdf/team-project-report.pdf' if team else OUT
+    source = ROOT / 'docs' / ('team-project-report.md' if team else 'stage-1-report.md')
+    output.parent.mkdir(parents=True, exist_ok=True)
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle('BodyRu', fontName='Body', fontSize=10,
                              leading=14.5, spaceAfter=8, allowWidows=0, allowOrphans=0,
@@ -126,7 +176,18 @@ def main():
                              leading=12, spaceAfter=0))
     styles.add(ParagraphStyle('CaptionRu', parent=styles['BodyRu'], fontSize=9,
                              alignment=TA_CENTER, textColor=colors.HexColor('#4b6574')))
-    lines = (ROOT / 'docs' / 'stage-1-report.md').read_text(encoding='utf-8').splitlines()
+    if team:
+        styles['BodyRu'].fontSize = 9.5
+        styles['BodyRu'].leading = 13
+        styles['BodyRu'].spaceAfter = 6
+        styles['H2Ru'].fontSize = 14
+        styles['H2Ru'].leading = 18
+        styles['H2Ru'].spaceBefore = 14
+        styles['H3Ru'].fontSize = 10.5
+        styles['H3Ru'].leading = 14
+        styles['CellRu'].fontSize = 8
+        styles['CellRu'].leading = 10.5
+    lines = source.read_text(encoding='utf-8').splitlines()
     story = []
     paragraph = []
     di = 0
@@ -146,7 +207,7 @@ def main():
                 i += 1
             caption = ['Рисунок 1. Архитектура и границы модулей.',
                        'Рисунок 2. Движение данных от источника до интерфейса.'][di]
-            story.append(KeepTogether([diagram(di), Spacer(1, 7),
+            story.append(KeepTogether([team_diagram(di) if team else diagram(di), Spacer(1, 7),
                                       Paragraph(caption, styles['CaptionRu']), Spacer(1, 8)]))
             di += 1
         elif line.startswith('|'):
@@ -166,15 +227,18 @@ def main():
                 ('VALIGN', (0, 0), (-1, -1), 'TOP'),
                 ('LEFTPADDING', (0, 0), (-1, -1), 7),
                 ('RIGHTPADDING', (0, 0), (-1, -1), 7),
-                ('TOPPADDING', (0, 0), (-1, -1), 7),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
+                ('TOPPADDING', (0, 0), (-1, -1), 6 if team else 7),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6 if team else 7),
             ]))
-            story.extend([table, Spacer(1, 10)])
+            if team and len(rows[0]) == 2:
+                story.append(KeepTogether([table, Spacer(1, 10)]))
+            else:
+                story.extend([table, Spacer(1, 10)])
             continue
         elif line.startswith('#'):
             flush()
             level = len(line) - len(line.lstrip('#'))
-            if line.startswith('## 4.') or line == '## Источники и проверка':
+            if not team and (line.startswith('## 4.') or line == '## Источники и проверка'):
                 story.append(PageBreak())
             style = styles['TitleRu' if level == 1 else 'H2Ru' if level == 2 else 'H3Ru']
             story.append(Paragraph(inline(line.lstrip('#').strip()), style))
@@ -195,16 +259,20 @@ def main():
         canvas.setFillColor(colors.HexColor('#526d7d'))
         canvas.setFont('Body', 8)
         canvas.drawString(48, h-25, 'ИТМО • Реактивное программирование • Первый этап')
-        canvas.drawString(48, 25, 'Музыкальный сервис | Реактивный каталог | 09.12.2026')
+        footer = 'Музыкальный сервис | Каталог и статистика | 10.12.2026' if team else 'Музыкальный сервис | Реактивный каталог | 09.12.2026'
+        canvas.drawString(48, 25, footer)
         canvas.drawRightString(w-48, 25, str(doc.page))
 
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, rightMargin=48, leftMargin=48,
+    doc = SimpleDocTemplate(str(output), pagesize=A4, rightMargin=48, leftMargin=48,
                             topMargin=49, bottomMargin=45,
-                            title='Музыкальный сервис: реактивный каталог треков',
-                            author='Учебный проект ИТМО')
+                            title='Музыкальный сервис: каталог и статистика' if team else 'Музыкальный сервис: реактивный каталог треков',
+                            author='Дарья и Лика' if team else 'Учебный проект ИТМО')
     doc.build(story, onFirstPage=page, onLaterPages=page)
-    print(OUT)
+    print(output)
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--team', action='store_true', help='Build the report for both project modules')
+    main(team=parser.parse_args().team)

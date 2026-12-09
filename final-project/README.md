@@ -1,6 +1,6 @@
 # Фонотека — реактивный музыкальный каталог
 
-Рабочая часть Дарьи для финального проекта ИТМО. Лика отдельно реализует статистику, чарты и дашборд.
+Общий проект Дарьи и Лики для ИТМО: каталог, поиск и фильтрация; статистика прослушиваний, рейтинги и дашборд.
 
 ## Общий запуск с модулем Лики
 
@@ -59,7 +59,8 @@ java -Dprism.order=sw -cp "app/target/app-1.0.0.jar;app/target/lib/*" ru.music.a
 - shared-api — общие модели и контракт, без зависимости от catalog.
 - catalog — генератор, реактивные сервисы, фильтрация, View и тесты.
 - app — запуск, подключение модулей, FxScheduler и общий CSS.
-- [Отчёт первого этапа](docs/stage-1-report.md), [PDF](output/pdf/stage-1-report.pdf).
+- [Общий отчёт первого этапа](docs/team-project-report.md), [PDF для согласования и защиты](output/pdf/team-project-report.pdf).
+- [Подробная техническая записка каталога](docs/stage-1-report.md), [PDF](output/pdf/stage-1-report.pdf).
 - [Инструкция для Лики](docs/module-integration.md).
 - [Подготовка к защите](docs/DEFENSE.md).
 - [Фактические проверки](docs/verification.md).
