@@ -65,7 +65,7 @@
 
 | Код | Требование | Проверка |
 | --- | --- | --- |
-| NFR-01 | Java 21, RxJava 3.1.10, JavaFX 21.0.5, Maven 3.9.9, JUnit 5.11.4. | Версии фиксированы в pom.xml и Maven Wrapper. |
+| NFR-01 | Java 21, RxJava 3.1.10, JavaFX 21.0.13, Maven 3.9.9, JUnit 5.11.4. | Версии фиксированы в pom.xml и Maven Wrapper. |
 | NFR-02 | Отсутствие блокирующих ожиданий в рабочих цепочках. | Нет Thread.sleep, blockingGet/First/Subscribe, Future.get/join, ожидания executor. |
 | NFR-03 | Генерация, фильтрация и сортировка вне FX Application Thread. | subscribeOn источника и observeOn обработки; UI обновляется через FxScheduler. |
 | NFR-04 | Освобождение подписок и ресурсов при закрытии. | CompositeDisposable.dispose, отмена командной подписки, завершение событий и shutdownNow без ожидания. |
@@ -105,7 +105,7 @@ flowchart TB
     VIEW --> BUS[ListeningBus: события пользователя]
 ```
 
-FeatureModule определяет id, title, view, start и close. FeatureModuleProvider создаёт независимый модуль по FeatureContext. В app провайдеры обнаруживаются через ServiceLoader; первый модуль не меняет бизнес-логику при добавлении аналитики. Общий CSS подключается к Scene один раз. Обнаруженный реальный модуль Лики из ветки feature/module-2-live-stats использует Swing и прежние модели; для совместной сборки нужен адаптер, описанный в module-integration.md. Проверенный тестовый провайдер не является интеграцией этой ветки.
+FeatureModule определяет id, title, view, start и close. FeatureModuleProvider создаёт независимый модуль по FeatureContext. В app провайдеры обнаруживаются через ServiceLoader; первый модуль не меняет бизнес-логику при добавлении аналитики. Общий CSS подключается к Scene один раз. Модуль Лики из ветки feature/module-2-live-stats подключается через statistics-adapter в Maven-профиле statistics. Используются её Swing-панель, сервис и агрегатор, данные поступают от каталога; сквозной сценарий описан в combined-check.md.
 
 FeatureContext содержит Observable снимков и событий. CatalogSnapshot включает sessionId, фазу, неизменяемый список и сообщение. Последний снимок доступен новому подписчику сразу. ListeningEvent включает eventId, catalogSessionId, Track и Instant; это горячий поток без истории. Обработку и хранение истории выполняет второй модуль.
 

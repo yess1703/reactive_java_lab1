@@ -1,9 +1,9 @@
 name: Final project catalog
 on:
   push:
-    paths: ['final-project/**', '.github/workflows/final-project.yml']
+    paths: ['final-project/**', 'src/**', 'pom.xml', '.github/workflows/final-project.yml']
   pull_request:
-    paths: ['final-project/**', '.github/workflows/final-project.yml']
+    paths: ['final-project/**', 'src/**', 'pom.xml', '.github/workflows/final-project.yml']
 permissions:
   contents: read
 jobs:
@@ -12,6 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        mode: [catalog, combined]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -25,14 +26,38 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: 'final-project/**/pom.xml'
+      - name: Windows PowerShell 5.1 script parsing
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tools/check-powershell51.ps1
       - name: Build and unit tests (Linux)
         if: runner.os == 'Linux'
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
       - name: Build and unit tests (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp clean verify ${{ matrix.mode == 'combined' && '-Pstatistics' || '' }}
       - name: JavaFX desktop smoke (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
+        if: runner.os == 'Windows' && matrix.mode == 'catalog'
+        shell: powershell
         run: ./run.ps1 -Action ui-test -SkipBuild
+      - name: Real catalog and statistics smoke (Windows)
+        if: runner.os == 'Windows' && matrix.mode == 'combined'
+        shell: powershell
+        run: ./run.ps1 -Action combined-ui-test -SkipBuild
+      - name: Original statistics checks (Windows)
+        if: runner.os == 'Windows' && matrix.mode == 'combined'
+        shell: pwsh
+        run: |
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.StatisticsTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.ReactiveStatisticsTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp '../target/test-classes;app/target/lib-statistics/*' ru.music.live.LiveStatsTest
+      - name: Save combined window captures
+        if: always() && runner.os == 'Windows' && matrix.mode == 'combined'
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-window-captures
+          path: final-project/app/target/visual-checks/*.png
+          if-no-files-found: warn

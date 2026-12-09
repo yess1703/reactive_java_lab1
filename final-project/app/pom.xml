@@ -1,9 +1,15 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
   <parent><groupId>ru.music</groupId><artifactId>reactive-music</artifactId><version>1.0.0</version></parent>
   <artifactId>app</artifactId>
+  <properties><runtime.lib>lib</runtime.lib></properties>
+  <profiles><profile><id>statistics</id>
+    <properties><runtime.lib>lib-statistics</runtime.lib></properties>
+    <dependencies><dependency><groupId>ru.music</groupId><artifactId>statistics-adapter</artifactId><version>${project.version}</version></dependency></dependencies>
+    <build><plugins><plugin><groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version><executions><execution><id>statistics-smoke</id><phase>generate-test-sources</phase><goals><goal>add-test-source</goal></goals><configuration><sources><source>src/statistics-test/java</source></sources></configuration></execution></executions></plugin></plugins></build>
+  </profile></profiles>
   <dependencies><dependency><groupId>ru.music</groupId><artifactId>catalog</artifactId><version>${project.version}</version></dependency></dependencies>
   <build><plugins>
-    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version><executions><execution><id>runtime-libs</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals><configuration><includeScope>runtime</includeScope><outputDirectory>${project.build.directory}/lib</outputDirectory></configuration></execution></executions></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version><executions><execution><id>runtime-libs</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals><configuration><includeScope>runtime</includeScope><outputDirectory>${project.build.directory}/${runtime.lib}</outputDirectory></configuration></execution></executions></plugin>
     <plugin><groupId>org.openjfx</groupId><artifactId>javafx-maven-plugin</artifactId><version>0.0.8</version><configuration><mainClass>ru.music.app.Launcher</mainClass></configuration></plugin>
   </plugins></build>
 </project>

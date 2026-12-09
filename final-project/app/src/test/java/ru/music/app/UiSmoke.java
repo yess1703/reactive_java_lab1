@@ -20,7 +20,7 @@ public final class UiSmoke extends Application {
         this.stage = stage;
         try {
             app = new MusicApplication(); app.start(stage);
-            check(((TabPane) stage.getScene().getRoot()).getTabs().size() == 2, "ServiceLoader provider tab");
+            check(((TabPane) stage.getScene().getRoot()).getTabs().size() >= 2, "ServiceLoader provider tab");
             table = (TableView<Track>) stage.getScene().lookup("#tracks");
             verifyFxScheduler();
         } catch (Throwable error) { fail(error); }
