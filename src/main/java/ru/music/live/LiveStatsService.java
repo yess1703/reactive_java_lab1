@@ -7,6 +7,7 @@ import io.reactivex.rxjava3.processors.BehaviorProcessor;
 import io.reactivex.rxjava3.processors.FlowableProcessor;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -39,6 +40,10 @@ public final class LiveStatsService implements AutoCloseable {
     private final AtomicLong dropped = new AtomicLong();
     private final AtomicBoolean paused = new AtomicBoolean(false);
     private final AtomicReference<Config> config = new AtomicReference<>();
+    /** Включённый автопоток в режиме внешнего источника (каталог + генератор). */
+    private final FlowableProcessor<Optional<Config>> autoRequests =
+            BehaviorProcessor.<Optional<Config>>createDefault(Optional.empty()).toSerialized();
+    private final AtomicBoolean autoActive = new AtomicBoolean(false);
 
     public LiveStatsService(LiveStatisticsAggregator aggregator, Scheduler uiScheduler) {
         this(aggregator, uiScheduler, null);
@@ -92,6 +97,7 @@ public final class LiveStatsService implements AutoCloseable {
         if (closed) throw new IllegalStateException("Сервис закрыт");
         Objects.requireNonNull(cfg, "cfg");
         stopSubscription();
+        stopAutoStream();
         dropped.set(0);
         paused.set(false);
         config.set(cfg);
@@ -99,6 +105,33 @@ public final class LiveStatsService implements AutoCloseable {
         errors.onNext("");
         publish(LiveSessionStats.empty().withStatus("running"));
         subscribePipeline(cfg);
+    }
+
+    /**
+     * Включает генераторный автопоток поверх уже запущенной сессии с внешним источником.
+     * В standalone-режиме (без sourceFactory) не используется — там автопоток и есть {@link #start}.
+     */
+    public synchronized void startAutoStream(Config cfg) {
+        if (closed) throw new IllegalStateException("Сервис закрыт");
+        Objects.requireNonNull(cfg, "cfg");
+        if (sourceFactory == null) {
+            start(cfg);
+            return;
+        }
+        if (subscription.get() == null || subscription.get().isDisposed()) {
+            start(new Config(cfg.seed(), cfg.intervalMillis(), 0, cfg.sampleMillis()));
+        }
+        autoActive.set(true);
+        autoRequests.onNext(Optional.of(cfg));
+    }
+
+    public synchronized void stopAutoStream() {
+        autoActive.set(false);
+        autoRequests.onNext(Optional.empty());
+    }
+
+    public boolean isAutoStreamActive() {
+        return autoActive.get();
     }
 
     public synchronized void pause() {
@@ -119,6 +152,7 @@ public final class LiveStatsService implements AutoCloseable {
 
     public synchronized void reset() {
         stopSubscription();
+        stopAutoStream();
         dropped.set(0);
         paused.set(false);
         builder.set(null);
@@ -139,9 +173,38 @@ public final class LiveStatsService implements AutoCloseable {
     private void subscribePipeline(Config cfg) {
         long currentGeneration = generation.get();
         LiveStatisticsAggregator.Builder accumulation = builder.get();
-        Flowable<PlayEvent> source = Flowable.defer(() -> sourceFactory != null ? sourceFactory.apply(cfg) : PlayEventSource.stream(
-                        Long.MAX_VALUE, cfg.seed(), cfg.intervalMillis(),
-                        cfg.failAfter(), computation, dropped));
+        Flowable<PlayEvent> primary = sourceFactory != null
+                ? Flowable.defer(() -> sourceFactory.apply(cfg))
+                : PlayEventSource.stream(Long.MAX_VALUE, cfg.seed(), cfg.intervalMillis(),
+                        cfg.failAfter(), computation, dropped);
+
+        Flowable<PlayEvent> autoBranch = sourceFactory == null
+                ? Flowable.never()
+                : autoRequests
+                        .distinctUntilChanged()
+                        .switchMap(opt -> {
+                            if (opt.isEmpty()) {
+                                autoActive.set(false);
+                                return Flowable.never();
+                            }
+                            Config auto = opt.get();
+                            autoActive.set(true);
+                            return PlayEventSource.stream(Long.MAX_VALUE, auto.seed(), auto.intervalMillis(),
+                                            auto.failAfter(), computation, dropped)
+                                    .doOnError(error -> {
+                                        String message = error.getMessage() == null
+                                                ? error.getClass().getSimpleName()
+                                                : error.getMessage();
+                                        if (!closed) {
+                                            errors.onNext(message);
+                                        }
+                                        autoActive.set(false);
+                                        autoRequests.onNext(Optional.empty());
+                                    })
+                                    .onErrorComplete();
+                        });
+
+        Flowable<PlayEvent> source = sourceFactory == null ? primary : Flowable.merge(primary, autoBranch);
 
         Disposable d = source
                 .observeOn(computation, false, 1)
