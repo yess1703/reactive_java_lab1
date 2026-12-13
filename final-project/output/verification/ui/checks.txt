@@ -1,3 +1,11 @@
+2026-12-13 - Windows, PowerShell 5.1, JDK 21
+
+Combined Maven clean verify: PASS, 29 JUnit tests, 0 failures / errors / skipped.
+StatisticsTest, ReactiveStatisticsTest, LiveStatsTest, PowerShell parser: PASS.
+CombinedUiSmoke: PASS in three consecutive runs, including auto start/stop.
+statistics-autostream.png shows the ranking after a catalog reload and auto stream.
+The first two rows refer to separate catalog sessions with the same seed.
+
 2026-12-09 — Windows, PowerShell 5.1
 
 Combined Maven clean verify: PASS, 25 JUnit tests, 0 failures / errors / skipped.

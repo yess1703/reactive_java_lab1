@@ -6,6 +6,8 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.processors.BehaviorProcessor;
 import io.reactivex.rxjava3.processors.FlowableProcessor;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -15,6 +17,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import ru.music.Album;
+import ru.music.Artist;
+import ru.music.Track;
 
 /**
  * Управление живой сессией: старт / пауза / сброс, агрегация и доставка снимков на UI-scheduler.
@@ -170,11 +175,43 @@ public final class LiveStatsService implements AutoCloseable {
         return paused.get() && subscription.get() != null;
     }
 
+    /** Оба источника начинают нумерацию с единицы. В рейтинге номера общие для всей сессии. */
+    private static final class SessionTracks {
+        private static final Map<String, String> CATALOG_COUNTRIES = Map.of(
+                "Russia", "Россия", "France", "Франция", "Brazil", "Бразилия",
+                "Japan", "Япония", "Canada", "Канада");
+        private final AtomicLong nextId = new AtomicLong();
+        private final Map<Long, Long> catalogIds = new HashMap<>();
+
+        PlayEvent catalog(PlayEvent event) {
+            long id = catalogIds.computeIfAbsent(event.track().id(), ignored -> nextId.incrementAndGet());
+            return event.track().id() == id ? event : copy(event, id, event.track().album());
+        }
+
+        PlayEvent generated(PlayEvent event) {
+            Album album = event.track().album();
+            Artist artist = album.artist();
+            String country = CATALOG_COUNTRIES.getOrDefault(artist.country(), artist.country());
+            Artist localized = new Artist(artist.id(), artist.name(), country);
+            // MusicGenerator создаёт новый трек на каждом шаге, в том числе после перезапуска.
+            return copy(event, nextId.incrementAndGet(),
+                    new Album(album.id(), album.title(), album.releaseDate(), localized));
+        }
+
+        private static PlayEvent copy(PlayEvent event, long id, Album album) {
+            Track t = event.track();
+            Track track = new Track(id, t.title(), t.durationSeconds(), t.playCount(),
+                    t.releaseDate(), t.genre(), t.audioFeatures(), t.tags(), album);
+            return new PlayEvent(track, event.timestampMillis());
+        }
+    }
+
     private void subscribePipeline(Config cfg) {
         long currentGeneration = generation.get();
         LiveStatisticsAggregator.Builder accumulation = builder.get();
+        SessionTracks tracks = new SessionTracks();
         Flowable<PlayEvent> primary = sourceFactory != null
-                ? Flowable.defer(() -> sourceFactory.apply(cfg))
+                ? Flowable.defer(() -> sourceFactory.apply(cfg)).map(tracks::catalog)
                 : PlayEventSource.stream(Long.MAX_VALUE, cfg.seed(), cfg.intervalMillis(),
                         cfg.failAfter(), computation, dropped);
 
@@ -191,6 +228,7 @@ public final class LiveStatsService implements AutoCloseable {
                             autoActive.set(true);
                             return PlayEventSource.stream(Long.MAX_VALUE, auto.seed(), auto.intervalMillis(),
                                             auto.failAfter(), computation, dropped)
+                                    .map(tracks::generated)
                                     .doOnError(error -> {
                                         String message = error.getMessage() == null
                                                 ? error.getClass().getSimpleName()

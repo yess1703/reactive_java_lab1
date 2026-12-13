@@ -12,7 +12,6 @@ import ru.music.live.LiveStatsPanel;
 import javax.swing.*;
 import java.awt.Component;
 import java.awt.Container;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 public final class CombinedUiSmoke extends Application {
@@ -37,17 +36,12 @@ public final class CombinedUiSmoke extends Application {
                 } catch (java.io.IOException error) { throw new RuntimeException(error); }
                 tabs.getSelectionModel().select(tabs.getTabs().stream().filter(t -> t.getText().equals("Статистика")).findFirst().orElseThrow());
                 stage.toFront();
-                PauseTransition paint = new PauseTransition(Duration.millis(600));
-                paint.setOnFinished(event -> {
-                    try {
-                        checkPaintedCounter(checkStatisticsPixels(tabs, "statistics-empty"), "0", () -> {
-                            tabs.getSelectionModel().selectFirst();
-                            tracks.getSelectionModel().selectFirst();
-                            Button listen = (Button) stage.getScene().lookup("#listen"); listen.fire(); listen.fire();
-                            waitFor(() -> stats.currentStats().eventCount() == 2, this::verify);
-                        });
-                    } catch (Throwable error) { fail(error); }
-                }); paint.play();
+                awaitCounter(tabs, "statistics-empty", "0", () -> {
+                    tabs.getSelectionModel().selectFirst();
+                    tracks.getSelectionModel().selectFirst();
+                    Button listen = (Button) stage.getScene().lookup("#listen"); listen.fire(); listen.fire();
+                    waitFor(() -> stats.currentStats().eventCount() == 2, this::verify);
+                });
             });
         } catch (Throwable error) { fail(error); }
     }
@@ -64,18 +58,7 @@ public final class CombinedUiSmoke extends Application {
         check(snapshot.eventsByCountry().get(chosen.artist().country()) == 2, "country delivered");
         check(snapshot.topTracks().getFirst().hits() == 2, "same track counted twice");
         TabPane tabs = (TabPane) stage.getScene().getRoot(); tabs.getSelectionModel().select(tabs.getTabs().stream().filter(t -> t.getText().equals("Статистика")).findFirst().orElseThrow());
-        AtomicBoolean rendered = new AtomicBoolean();
-        waitFor(() -> {
-            SwingUtilities.invokeLater(() -> rendered.set(hasLabel(stats, "2")));
-            return rendered.get();
-        }, () -> {
-            PauseTransition paint = new PauseTransition(Duration.millis(600));
-            paint.setOnFinished(event -> {
-                try { checkPaintedCounter(checkStatisticsPixels(tabs, "statistics-listenings"), "2", () -> verifyReload(tabs)); }
-                catch (Throwable error) { fail(error); }
-            });
-            paint.play();
-        });
+        awaitCounter(tabs, "statistics-listenings", "2", () -> verifyReload(tabs));
     }
     private void verifyReload(TabPane tabs) {
         tabs.getSelectionModel().selectFirst();
@@ -93,27 +76,44 @@ public final class CombinedUiSmoke extends Application {
                     tracks.getSelectionModel().selectFirst(); ((Button) stage.getScene().lookup("#listen")).fire();
                     waitFor(() -> stats.currentStats().eventCount() == 3, () -> {
                         check(stats.currentStats().topTracks().size() == 2, "new catalog session has distinct track identity");
-                        verifyVisibleReset(tabs);
+                        verifyAutoStream(tabs);
                     });
                 });
             });
         });
     }
-    private void verifyVisibleReset(TabPane tabs) {
+    private void verifyAutoStream(TabPane tabs) {
         tabs.getSelectionModel().select(tabs.getTabs().stream().filter(t -> t.getText().equals("Статистика")).findFirst().orElseThrow());
-        PauseTransition shown = new PauseTransition(Duration.millis(600));
-        shown.setOnFinished(event -> SwingUtilities.invokeLater(() -> {
-            JButton reset = findButton(stats, "Сброс");
-            if (reset == null) { Platform.runLater(() -> fail(new AssertionError("Swing reset button"))); return; }
-            reset.doClick();
-            Platform.runLater(() -> waitFor(() -> stats.currentStats().eventCount() == 0, () -> {
-                PauseTransition paint = new PauseTransition(Duration.millis(600));
-                paint.setOnFinished(e -> {
-                    try { checkPaintedCounter(checkStatisticsPixels(tabs, "statistics-reset"), "0", () -> { completed = true; stage.close(); }); }
-                    catch (Throwable error) { fail(error); }
-                }); paint.play();
-            }));
-        })); shown.play();
+        clickStats("Автопоток", () -> waitFor(() -> stats.currentStats().eventCount() >= 5, () -> {
+            check(stats.currentStats().topTracks().getFirst().hits() == 2, "auto events preserve catalog hits");
+            clickStats("Стоп автопотока", () -> {
+                // Allow the last sampled snapshot to arrive, then check several timer periods.
+                after(500, () -> {
+                    long count = stats.currentStats().eventCount();
+                    after(600, () -> {
+                        check(stats.currentStats().eventCount() == count, "auto stream stopped");
+                        checkStatisticsPixels(tabs, "statistics-autostream");
+                        clickStats("Сброс", () -> waitFor(() -> stats.currentStats().eventCount() == 0,
+                                () -> awaitCounter(tabs, "statistics-reset", "0", () -> { completed = true; stage.close(); })));
+                    });
+                });
+            });
+        }));
+    }
+    private void clickStats(String text, Runnable next) {
+        SwingUtilities.invokeLater(() -> {
+            JButton button = findButton(stats, text);
+            check(button != null && button.isEnabled(), "enabled Swing button: " + text);
+            button.doClick(0);
+            Platform.runLater(next);
+        });
+    }
+    private void after(int millis, Runnable next) {
+        PauseTransition delay = new PauseTransition(Duration.millis(millis));
+        delay.setOnFinished(event -> {
+            try { next.run(); } catch (Throwable error) { fail(error); }
+        });
+        delay.play();
     }
     private static JButton findButton(Component component, String value) {
         if (component instanceof JButton button && button.getText().equals(value)) return button;
@@ -145,29 +145,49 @@ public final class CombinedUiSmoke extends Application {
                 + node.getBoundsInParent() + ", light pixels=" + light + "/" + sampled + ", ink=" + ink);
         return captured;
     }
-    private void checkPaintedCounter(java.awt.image.BufferedImage captured, String value, Runnable next) {
+    private void awaitCounter(TabPane tabs, String name, String value, Runnable next) {
+        // Swing layout and the SwingNode texture can arrive in different JavaFX pulses.
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+        class Capture implements Runnable {
+            @Override public void run() {
+                try {
+                    var captured = checkStatisticsPixels(tabs, name);
+                    SwingUtilities.invokeLater(() -> {
+                        try {
+                            checkPaintedCounter(captured, value);
+                            Platform.runLater(next);
+                        } catch (AssertionError mismatch) { Platform.runLater(() -> retry(mismatch)); }
+                    });
+                } catch (AssertionError mismatch) { retry(mismatch); }
+            }
+            void retry(AssertionError mismatch) {
+                if (System.nanoTime() >= deadline) fail(mismatch);
+                else after(200, this);
+            }
+        }
+        after(400, new Capture());
+    }
+    private void checkPaintedCounter(java.awt.image.BufferedImage captured, String value) {
         // Compare the screen glyph with the real JLabel rendered independently on the EDT.
         // Component text alone missed both blank panels and stale counter textures.
-        SwingUtilities.invokeLater(() -> {
-            try {
-                JLabel label = findLabel(stats, value); check(label != null, "counter label " + value);
-                var location = SwingUtilities.convertPoint(label, 0, 0, stats);
-                var expected = new java.awt.image.BufferedImage(label.getWidth(), label.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
-                var graphics = expected.createGraphics();
-                graphics.setColor(java.awt.Color.WHITE); graphics.fillRect(0, 0, expected.getWidth(), expected.getHeight());
-                label.printAll(graphics); graphics.dispose();
-                int wantedInk = 0, visibleInk = 0, matchedWanted = 0, matchedVisible = 0;
-                for (int y = 0; y < expected.getHeight(); y++) for (int x = 0; x < expected.getWidth(); x++) {
-                    boolean wanted = isInk(expected.getRGB(x, y));
-                    boolean visible = isInk(captured.getRGB(location.x + x, location.y + y));
-                    if (wanted) { wantedInk++; if (hasInkNear(captured, location.x + x, location.y + y)) matchedWanted++; }
-                    if (visible) { visibleInk++; if (hasInkNear(expected, x, y)) matchedVisible++; }
-                }
-                check(wantedInk > 20 && visibleInk > 20 && matchedWanted > wantedInk * .9 && matchedVisible > visibleInk * .9,
-                        "screen must show counter " + value + ": matching ink=" + matchedWanted + "/" + wantedInk + ", " + matchedVisible + "/" + visibleInk);
-                Platform.runLater(next);
-            } catch (Throwable error) { Platform.runLater(() -> fail(error)); }
-        });
+        JLabel label = findLabel(stats, value); check(label != null, "counter label " + value);
+        var location = SwingUtilities.convertPoint(label, 0, 0, stats);
+        check(label.getWidth() > 0 && label.getHeight() > 0 && location.x >= 0 && location.y >= 0
+                && location.x + label.getWidth() <= captured.getWidth()
+                && location.y + label.getHeight() <= captured.getHeight(), "counter inside capture");
+        var expected = new java.awt.image.BufferedImage(label.getWidth(), label.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var graphics = expected.createGraphics();
+        graphics.setColor(java.awt.Color.WHITE); graphics.fillRect(0, 0, expected.getWidth(), expected.getHeight());
+        label.printAll(graphics); graphics.dispose();
+        int wantedInk = 0, visibleInk = 0, matchedWanted = 0, matchedVisible = 0;
+        for (int y = 0; y < expected.getHeight(); y++) for (int x = 0; x < expected.getWidth(); x++) {
+            boolean wanted = isInk(expected.getRGB(x, y));
+            boolean visible = isInk(captured.getRGB(location.x + x, location.y + y));
+            if (wanted) { wantedInk++; if (hasInkNear(captured, location.x + x, location.y + y)) matchedWanted++; }
+            if (visible) { visibleInk++; if (hasInkNear(expected, x, y)) matchedVisible++; }
+        }
+        check(wantedInk > 20 && visibleInk > 20 && matchedWanted > wantedInk * .9 && matchedVisible > visibleInk * .9,
+                "screen must show counter " + value + ": matching ink=" + matchedWanted + "/" + wantedInk + ", " + matchedVisible + "/" + visibleInk);
     }
     private static boolean isInk(int rgb) {
         return Math.max((rgb >> 16) & 255, Math.max((rgb >> 8) & 255, rgb & 255)) < 128;
@@ -181,14 +201,12 @@ public final class CombinedUiSmoke extends Application {
         return false;
     }
     private static JLabel findLabel(Component component, String value) {
-        if (component instanceof JLabel label && label.getText().equals(value)) return label;
+        if (component instanceof JLabel label && "listening-count".equals(label.getParent().getName())
+                && label.getText().equals(value)) return label;
         if (component instanceof Container c) for (Component child : c.getComponents()) {
             JLabel label = findLabel(child, value); if (label != null) return label;
         }
         return null;
-    }
-    private static boolean hasLabel(Component component, String value) {
-        return findLabel(component, value) != null;
     }
     private void waitFor(BooleanSupplier condition, Runnable next) {
         Timeline timer = new Timeline(); int[] ticks = {0};
@@ -202,7 +220,7 @@ public final class CombinedUiSmoke extends Application {
     private static void check(boolean valid, String text) { if (!valid) throw new AssertionError(text); }
     @Override public void stop() {
         if (app != null) app.stop();
-        if (completed) System.out.println("COMBINED_UI_OK: real Swing panel, catalog events, exact counts, genre, country, top, filter isolation, reload identity, close");
+        if (completed) System.out.println("COMBINED_UI_OK: real Swing panel, catalog events, exact counts, genre, country, top, filter isolation, reload identity, auto start/stop, reset, close");
     }
     private void fail(Throwable error) { error.printStackTrace(); if (app != null) app.stop(); Platform.exit(); System.exit(1); }
     public static void main(String[] args) { launch(args); }
