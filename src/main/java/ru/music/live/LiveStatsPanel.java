@@ -50,6 +50,7 @@ public final class LiveStatsPanel extends JPanel {
     private final JTextArea recentArea = UiTheme.listArea();
 
     private final JButton startButton = UiTheme.primaryButton("Старт");
+    private final JButton stopAutoButton = UiTheme.secondaryButton("Стоп автопотока");
     private final JButton pauseButton = UiTheme.secondaryButton("Пауза");
     private final JButton resumeButton = UiTheme.secondaryButton("Продолжить");
     private final JButton resetButton = UiTheme.dangerButton("Сброс");
@@ -62,7 +63,12 @@ public final class LiveStatsPanel extends JPanel {
         super(new BorderLayout(0, 0));
         this.service = service;
         this.externalEvents = externalEvents;
-        if (externalEvents) subtitleLabel.setText("Учебные прослушивания из каталога · без воспроизведения аудио");
+        if (externalEvents) {
+            eventsCard.setName("listening-count");
+            startButton.setText("Автопоток");
+            startButton.setPreferredSize(new Dimension(128, 36));
+            stopAutoButton.setPreferredSize(new Dimension(148, 36));
+        }
         UiTheme.paintBackground(this);
         setBorder(new EmptyBorder(24, 28, 20, 28));
 
@@ -82,18 +88,22 @@ public final class LiveStatsPanel extends JPanel {
         JPanel titles = new JPanel();
         titles.setOpaque(false);
         titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("История прослушиваний");
+        JLabel title = new JLabel(externalEvents ? "Статистика прослушиваний" : "История прослушиваний");
         title.setFont(UiTheme.TITLE);
         title.setForeground(UiTheme.INK);
         subtitleLabel.setFont(UiTheme.BODY);
         subtitleLabel.setForeground(UiTheme.INK_SOFT);
         titles.add(title);
-        titles.add(Box.createVerticalStrut(4));
-        titles.add(subtitleLabel);
+        if (!externalEvents) {
+            titles.add(Box.createVerticalStrut(4));
+            titles.add(subtitleLabel);
+        }
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);
-        right.add(UiTheme.caption("ЖУРНАЛ СЕССИИ / 02"));
+        if (!externalEvents) {
+            right.add(UiTheme.caption("ЖУРНАЛ СЕССИИ / 02"));
+        }
         right.add(statusChip);
         header.add(titles, BorderLayout.WEST);
         header.add(right, BorderLayout.EAST);
@@ -111,7 +121,6 @@ public final class LiveStatsPanel extends JPanel {
         failBox.setOpaque(false);
         failBox.setForeground(UiTheme.INK);
 
-        if (!externalEvents) {
         c.gridx = 0; c.gridy = 0;
         controls.add(UiTheme.caption("SEED"), c);
         c.gridx = 1;
@@ -122,11 +131,13 @@ public final class LiveStatsPanel extends JPanel {
         controls.add(intervalSpinner, c);
         c.gridx = 4;
         controls.add(failBox, c);
-        }
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         buttons.setOpaque(false);
         buttons.add(startButton);
+        if (externalEvents) {
+            buttons.add(stopAutoButton);
+        }
         buttons.add(pauseButton);
         buttons.add(resumeButton);
         buttons.add(resetButton);
@@ -138,14 +149,6 @@ public final class LiveStatsPanel extends JPanel {
         errorLabel.setForeground(UiTheme.DANGER);
         c.gridy = 2; c.fill = GridBagConstraints.HORIZONTAL;
         controls.add(errorLabel, c);
-        if (externalEvents) {
-            controls.removeAll();
-            controls.setLayout(new BorderLayout(16, 0));
-            controls.setOpaque(false);
-            controls.setBorder(new EmptyBorder(4, 0, 4, 0));
-            controls.add(buttons, BorderLayout.WEST);
-            controls.add(errorLabel, BorderLayout.CENTER);
-        }
 
         JPanel stack = new JPanel();
         stack.setOpaque(false);
@@ -194,6 +197,12 @@ public final class LiveStatsPanel extends JPanel {
 
     private void wireActions() {
         startButton.addActionListener(e -> start());
+        stopAutoButton.addActionListener(e -> {
+            service.stopAutoStream();
+            updateStatus(service.currentStats().status());
+            errorLabel.setText(" ");
+            applyExternalControls();
+        });
         pauseButton.addActionListener(e -> {
             service.pause();
             applyRunningControls(true);
@@ -205,34 +214,57 @@ public final class LiveStatsPanel extends JPanel {
         resetButton.addActionListener(e -> {
             service.reset();
             errorLabel.setText(" ");
-            applyIdleControls();
-            render(LiveSessionStats.empty());
+            if (externalEvents) {
+                startExternalSession();
+            } else {
+                applyIdleControls();
+                render(LiveSessionStats.empty());
+            }
         });
     }
 
     private void start() {
+        LiveStatsService.Config cfg = readConfig();
+        if (cfg == null) {
+            return;
+        }
+        errorLabel.setText(" ");
+        if (externalEvents) {
+            service.startAutoStream(cfg);
+            updateStatus(service.currentStats().status());
+            applyExternalControls();
+        } else {
+            service.start(cfg);
+            applyRunningControls(false);
+        }
+    }
+
+    private LiveStatsService.Config readConfig() {
         long seed;
         try {
             seed = Long.parseLong(seedField.getText().trim());
         } catch (NumberFormatException ex) {
             errorLabel.setText("Некорректный seed: введите целое число");
-            return;
+            return null;
         }
         int interval = ((Number) intervalSpinner.getValue()).intValue();
         if (interval < 0) {
             errorLabel.setText("Интервал не может быть отрицательным");
-            return;
+            return null;
         }
         long failAfter = failBox.isSelected() ? 40L : 0L;
-        errorLabel.setText(" ");
-        service.start(new LiveStatsService.Config(seed, interval, failAfter, 200L));
-        applyRunningControls(false);
+        return new LiveStatsService.Config(seed, interval, failAfter, 200L);
     }
 
     private void bindService() {
         disposables.add(service.stats()
                 .observeOn(SwingScheduler.instance())
-                .subscribe(this::render));
+                .subscribe(stats -> {
+                    render(stats);
+                    if (externalEvents) {
+                        applyExternalControls();
+                    }
+                }));
         disposables.add(service.errors()
                 .observeOn(SwingScheduler.instance())
                 .subscribe(message -> {
@@ -241,9 +273,13 @@ public final class LiveStatsPanel extends JPanel {
                     } else {
                         errorLabel.setText("Ошибка: " + message);
                         setStatusChip("ОШИБКА", UiTheme.DANGER_SOFT, UiTheme.DANGER);
-                        applyIdleControls();
-                        startButton.setEnabled(true);
-                        resetButton.setEnabled(true);
+                        if (externalEvents) {
+                            applyExternalControls();
+                        } else {
+                            applyIdleControls();
+                            startButton.setEnabled(true);
+                            resetButton.setEnabled(true);
+                        }
                     }
                 }));
     }
@@ -287,13 +323,17 @@ public final class LiveStatsPanel extends JPanel {
             countryArea.setText("Пока нет прослушиваний");
             topArea.setText("Рейтинг появится после\nпервого прослушивания");
             recentArea.setText(externalEvents
-                    ? "Выберите запись в каталоге и нажмите «Учебное прослушивание»."
+                    ? ""
                     : "Нажмите «Старт», чтобы запустить поток прослушиваний.");
         }
     }
 
     private void updateStatus(String status) {
         String normalized = status == null ? "idle" : status.toLowerCase();
+        if (externalEvents && service.isAutoStreamActive() && "running".equals(normalized)) {
+            setStatusChip("АВТОПОТОК", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
+            return;
+        }
         switch (normalized) {
             case "running" -> setStatusChip("УЧЁТ ВКЛЮЧЁН", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
             case "paused" -> setStatusChip("ПАУЗА", new Color(0xFFF4D6), UiTheme.WARN);
@@ -322,6 +362,7 @@ public final class LiveStatsPanel extends JPanel {
 
     private void applyIdleControls() {
         startButton.setEnabled(true);
+        stopAutoButton.setEnabled(false);
         pauseButton.setEnabled(false);
         resumeButton.setEnabled(false);
         resetButton.setEnabled(true);
@@ -331,6 +372,10 @@ public final class LiveStatsPanel extends JPanel {
     }
 
     private void applyRunningControls(boolean paused) {
+        if (externalEvents) {
+            applyExternalControls();
+            return;
+        }
         startButton.setEnabled(false);
         pauseButton.setEnabled(!paused);
         resumeButton.setEnabled(paused);
@@ -340,13 +385,38 @@ public final class LiveStatsPanel extends JPanel {
         failBox.setEnabled(false);
     }
 
+    private void applyExternalControls() {
+        boolean auto = service.isAutoStreamActive();
+        boolean paused = service.isPaused();
+        String status = service.currentStats().status();
+        boolean hasSession = "running".equals(status) || "paused".equals(status)
+                || service.isRunning() || paused;
+        startButton.setEnabled(hasSession && !auto && !paused);
+        stopAutoButton.setEnabled(auto);
+        pauseButton.setEnabled(hasSession && !paused);
+        resumeButton.setEnabled(paused);
+        resetButton.setEnabled(true);
+        seedField.setEnabled(!auto);
+        intervalSpinner.setEnabled(!auto);
+        failBox.setEnabled(!auto);
+    }
+
     public void disposePanel() {
         disposables.clear();
     }
 
     public void startExternalSession() {
         if (!externalEvents) throw new IllegalStateException("Не внешний источник");
-        start();
+        LiveStatsService.Config cfg = readConfig();
+        if (cfg == null) {
+            cfg = new LiveStatsService.Config(42, 100, 0, 200L);
+        } else {
+            // Сессия каталога без автопотока и без искусственного сбоя.
+            cfg = new LiveStatsService.Config(cfg.seed(), cfg.intervalMillis(), 0, cfg.sampleMillis());
+        }
+        errorLabel.setText(" ");
+        service.start(cfg);
+        applyExternalControls();
     }
 
     public LiveSessionStats currentStats() { return service.currentStats(); }

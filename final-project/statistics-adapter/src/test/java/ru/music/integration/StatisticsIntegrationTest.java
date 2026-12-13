@@ -70,7 +70,8 @@ class StatisticsIntegrationTest {
             service.start(new LiveStatsService.Config(1, 0, 0, 1)); time.triggerActions();
             errors.assertValueAt(errors.values().size()-1, "test error"); assertEquals("error", service.currentStats().status());
             service.start(new LiveStatsService.Config(2, 0, 0, 1)); time.advanceTimeBy(10, TimeUnit.MILLISECONDS);
-            assertEquals("completed", service.currentStats().status()); assertEquals(1, service.currentStats().eventCount()); assertFalse(service.isRunning());
+            // Внешняя сессия остаётся открытой (merge с веткой автопотока), даже если конечный источник отдал onComplete.
+            assertEquals("running", service.currentStats().status()); assertEquals(1, service.currentStats().eventCount()); assertTrue(service.isRunning());
         }
     }
     @Test void queuedUiSnapshotCannotMovePausedCounter() {
@@ -96,5 +97,106 @@ class StatisticsIntegrationTest {
             assertEquals("running", service.currentStats().status()); assertTrue(service.isRunning()); assertTrue(replacement.hasSubscribers());
         }
         assertFalse(replacement.hasSubscribers());
+    }
+
+    @Test void catalogAndGeneratorKeepSeparateRankingEntries() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        var mapper = new LegacyEventMapper();
+        var session = UUID.randomUUID();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            catalog.onNext(mapper.map(event(session)));
+            service.startAutoStream(new LiveStatsService.Config(7, 100, 0, 1));
+            time.advanceTimeBy(102, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            var initial = service.currentStats();
+            assertEquals(2, initial.eventCount());
+            assertEquals(2, initial.topTracks().size());
+            assertNotEquals(initial.recentEvents().getFirst().track().id(), initial.recentEvents().getLast().track().id());
+
+            catalog.onNext(mapper.map(event(session)));
+            time.advanceTimeBy(200, TimeUnit.MILLISECONDS);
+            var stats = service.currentStats();
+            assertEquals(3, stats.eventCount());
+            assertEquals("Композиция", stats.topTracks().getFirst().title());
+            assertEquals(2, stats.topTracks().getFirst().hits());
+            assertEquals(1, stats.topTracks().getLast().hits());
+            assertEquals(initial.recentEvents().getLast().track().title(), stats.topTracks().getLast().title());
+        }
+    }
+
+    @Test void restartingGeneratorDoesNotReuseTrackIdsAfterFailure() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            service.startAutoStream(new LiveStatsService.Config(7, 100, 1, 1));
+            time.advanceTimeBy(210, TimeUnit.MILLISECONDS);
+            assertFalse(service.isAutoStreamActive());
+            assertTrue(service.isRunning());
+            assertEquals(1, service.currentStats().eventCount());
+            service.startAutoStream(new LiveStatsService.Config(19, 100, 0, 1));
+            time.advanceTimeBy(102, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            assertEquals(2, service.currentStats().eventCount());
+            assertEquals(2, service.currentStats().topTracks().size());
+            catalog.onNext(new LegacyEventMapper().map(event(UUID.randomUUID())));
+            time.advanceTimeBy(10, TimeUnit.MILLISECONDS);
+            assertEquals(3, service.currentStats().topTracks().size());
+        }
+    }
+
+    @Test void generatedAndCatalogEventsShareCountryCounters() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            service.startAutoStream(new LiveStatsService.Config(42, 10, 0, 1));
+            time.advanceTimeBy(1002, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            var before = service.currentStats().eventsByCountry();
+            assertEquals(Set.of("Россия", "Франция", "Бразилия", "Япония", "Канада"), before.keySet());
+            catalog.onNext(new LegacyEventMapper().map(event(UUID.randomUUID())));
+            time.advanceTimeBy(5, TimeUnit.MILLISECONDS);
+            var after = service.currentStats().eventsByCountry();
+            assertEquals(before.keySet(), after.keySet());
+            assertEquals(before.get("Россия") + 1, after.get("Россия"));
+        }
+    }
+
+    @Test void autoStreamMergesWithExternalCatalogEventsWithoutPhantomsAtStart() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        var mapper = new LegacyEventMapper();
+        var session = UUID.randomUUID();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 10));
+            time.advanceTimeBy(50, TimeUnit.MILLISECONDS);
+            assertEquals(0, service.currentStats().eventCount());
+            assertFalse(service.isAutoStreamActive());
+
+            catalog.onNext(mapper.map(event(session)));
+            time.advanceTimeBy(20, TimeUnit.MILLISECONDS);
+            assertEquals(1, service.currentStats().eventCount());
+
+            service.startAutoStream(new LiveStatsService.Config(7, 10, 0, 10));
+            assertTrue(service.isAutoStreamActive());
+            time.advanceTimeBy(80, TimeUnit.MILLISECONDS);
+            long afterAuto = service.currentStats().eventCount();
+            assertTrue(afterAuto > 1, "автопоток должен добавить события");
+
+            catalog.onNext(mapper.map(event(session)));
+            time.advanceTimeBy(20, TimeUnit.MILLISECONDS);
+            assertTrue(service.currentStats().eventCount() > afterAuto, "события каталога продолжают учитываться");
+
+            service.stopAutoStream();
+            time.advanceTimeBy(100, TimeUnit.MILLISECONDS);
+            assertFalse(service.isAutoStreamActive());
+            long frozen = service.currentStats().eventCount();
+            catalog.onNext(mapper.map(event(session)));
+            time.advanceTimeBy(20, TimeUnit.MILLISECONDS);
+            assertEquals(frozen + 1, service.currentStats().eventCount());
+        }
     }
 }

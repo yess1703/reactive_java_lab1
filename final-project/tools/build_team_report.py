@@ -137,8 +137,10 @@ def figure(which):
     else:
         left = ['Flowable.generate|Треки по запросу', 'subscribeOn и timer|Темп поступления',
                 'buffer(25), combineLatest|Снимки и фильтры', 'FxScheduler|Каталог JavaFX']
-        right = ['ListeningEvent|Событие пользователя', 'Адаптер|Преобразование модели',
-                 'Накопление, sample|Снимок статистики', 'SwingScheduler|Панель статистики']
+        right = ['ListeningEvent и автопоток|Кнопка и PlayEventSource',
+                 'Адаптер и Flowable.merge|Общий вход статистики',
+                 'Накопление, sample|Снимок статистики',
+                 'SwingScheduler|Панель статистики']
         for labels, x in [(left, 0), (right, WIDTH-205)]:
             for i, text in enumerate(labels):
                 y = 240-i*78
