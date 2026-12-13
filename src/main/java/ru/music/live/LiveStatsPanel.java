@@ -64,6 +64,7 @@ public final class LiveStatsPanel extends JPanel {
         this.service = service;
         this.externalEvents = externalEvents;
         if (externalEvents) {
+            eventsCard.setName("listening-count");
             startButton.setText("Автопоток");
             startButton.setPreferredSize(new Dimension(128, 36));
             stopAutoButton.setPreferredSize(new Dimension(148, 36));
@@ -198,6 +199,7 @@ public final class LiveStatsPanel extends JPanel {
         startButton.addActionListener(e -> start());
         stopAutoButton.addActionListener(e -> {
             service.stopAutoStream();
+            updateStatus(service.currentStats().status());
             errorLabel.setText(" ");
             applyExternalControls();
         });
@@ -229,6 +231,7 @@ public final class LiveStatsPanel extends JPanel {
         errorLabel.setText(" ");
         if (externalEvents) {
             service.startAutoStream(cfg);
+            updateStatus(service.currentStats().status());
             applyExternalControls();
         } else {
             service.start(cfg);
@@ -332,9 +335,7 @@ public final class LiveStatsPanel extends JPanel {
             return;
         }
         switch (normalized) {
-            case "running" -> setStatusChip(
-                    externalEvents ? "УЧЁТ ВКЛЮЧЁН" : "УЧЁТ ВКЛЮЧЁН",
-                    UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
+            case "running" -> setStatusChip("УЧЁТ ВКЛЮЧЁН", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);
             case "paused" -> setStatusChip("ПАУЗА", new Color(0xFFF4D6), UiTheme.WARN);
             case "error" -> setStatusChip("ОШИБКА", UiTheme.DANGER_SOFT, UiTheme.DANGER);
             case "completed" -> setStatusChip("ЗАВЕРШЕНО", UiTheme.ACCENT_SOFT, UiTheme.ACCENT);

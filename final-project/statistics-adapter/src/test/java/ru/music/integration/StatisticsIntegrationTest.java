@@ -99,6 +99,72 @@ class StatisticsIntegrationTest {
         assertFalse(replacement.hasSubscribers());
     }
 
+    @Test void catalogAndGeneratorKeepSeparateRankingEntries() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        var mapper = new LegacyEventMapper();
+        var session = UUID.randomUUID();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            catalog.onNext(mapper.map(event(session)));
+            service.startAutoStream(new LiveStatsService.Config(7, 100, 0, 1));
+            time.advanceTimeBy(102, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            var initial = service.currentStats();
+            assertEquals(2, initial.eventCount());
+            assertEquals(2, initial.topTracks().size());
+            assertNotEquals(initial.recentEvents().getFirst().track().id(), initial.recentEvents().getLast().track().id());
+
+            catalog.onNext(mapper.map(event(session)));
+            time.advanceTimeBy(200, TimeUnit.MILLISECONDS);
+            var stats = service.currentStats();
+            assertEquals(3, stats.eventCount());
+            assertEquals("Композиция", stats.topTracks().getFirst().title());
+            assertEquals(2, stats.topTracks().getFirst().hits());
+            assertEquals(1, stats.topTracks().getLast().hits());
+            assertEquals(initial.recentEvents().getLast().track().title(), stats.topTracks().getLast().title());
+        }
+    }
+
+    @Test void restartingGeneratorDoesNotReuseTrackIdsAfterFailure() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            service.startAutoStream(new LiveStatsService.Config(7, 100, 1, 1));
+            time.advanceTimeBy(210, TimeUnit.MILLISECONDS);
+            assertFalse(service.isAutoStreamActive());
+            assertTrue(service.isRunning());
+            assertEquals(1, service.currentStats().eventCount());
+            service.startAutoStream(new LiveStatsService.Config(19, 100, 0, 1));
+            time.advanceTimeBy(102, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            assertEquals(2, service.currentStats().eventCount());
+            assertEquals(2, service.currentStats().topTracks().size());
+            catalog.onNext(new LegacyEventMapper().map(event(UUID.randomUUID())));
+            time.advanceTimeBy(10, TimeUnit.MILLISECONDS);
+            assertEquals(3, service.currentStats().topTracks().size());
+        }
+    }
+
+    @Test void generatedAndCatalogEventsShareCountryCounters() {
+        var time = new TestScheduler();
+        var catalog = PublishProcessor.<PlayEvent>create();
+        try (var service = new LiveStatsService(new LiveStatisticsAggregator(5, 5), time, time, cfg -> catalog)) {
+            service.start(new LiveStatsService.Config(42, 0, 0, 1));
+            service.startAutoStream(new LiveStatsService.Config(42, 10, 0, 1));
+            time.advanceTimeBy(1002, TimeUnit.MILLISECONDS);
+            service.stopAutoStream();
+            var before = service.currentStats().eventsByCountry();
+            assertEquals(Set.of("Россия", "Франция", "Бразилия", "Япония", "Канада"), before.keySet());
+            catalog.onNext(new LegacyEventMapper().map(event(UUID.randomUUID())));
+            time.advanceTimeBy(5, TimeUnit.MILLISECONDS);
+            var after = service.currentStats().eventsByCountry();
+            assertEquals(before.keySet(), after.keySet());
+            assertEquals(before.get("Россия") + 1, after.get("Россия"));
+        }
+    }
+
     @Test void autoStreamMergesWithExternalCatalogEventsWithoutPhantomsAtStart() {
         var time = new TestScheduler();
         var catalog = PublishProcessor.<PlayEvent>create();
